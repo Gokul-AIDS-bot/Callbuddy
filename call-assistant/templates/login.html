@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d14" media="(prefers-color-scheme: dark)">
+<title>Sign in · Call Assistant</title>
+<style>
+  :root {
+    --bg: #f3f4f8;
+    --surface: #ffffff;
+    --surface-2: #f8f9fc;
+    --ink: #111827;
+    --muted: #6b7280;
+    --line: rgba(17, 24, 39, 0.08);
+    --accent: #4f46e5;
+    --accent-2: #7c3aed;
+    --accent-soft: rgba(79, 70, 229, 0.1);
+    --danger: #e11d48;
+    --danger-soft: rgba(225, 29, 72, 0.1);
+    --ok: #059669;
+    --ok-soft: rgba(5, 150, 105, 0.12);
+    --warn: #b45309;
+    --warn-soft: rgba(245, 158, 11, 0.14);
+    --shadow: 0 12px 36px rgba(17, 24, 39, 0.08);
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b0d14;
+      --surface: #141724;
+      --surface-2: #1b1f30;
+      --ink: #f3f4f6;
+      --muted: #9ca3af;
+      --line: rgba(255, 255, 255, 0.08);
+      --accent: #818cf8;
+      --accent-2: #a78bfa;
+      --accent-soft: rgba(129, 140, 248, 0.16);
+      --danger: #fb7185;
+      --danger-soft: rgba(251, 113, 133, 0.16);
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.16);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --shadow: 0 16px 42px rgba(0, 0, 0, 0.45);
+      color-scheme: dark;
+    }
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    display: grid;
+    place-items: center;
+    padding:
+      calc(env(safe-area-inset-top) + 20px)
+      calc(env(safe-area-inset-right) + 18px)
+      calc(env(safe-area-inset-bottom) + 20px)
+      calc(env(safe-area-inset-left) + 18px);
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: -25% -15% auto -15%;
+    height: 48vh;
+    background: radial-gradient(ellipse at top, rgba(79, 70, 229, 0.2), transparent 68%);
+    pointer-events: none;
+  }
+
+  .card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 410px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 28px 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .logo {
+    width: 54px;
+    height: 54px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    display: grid;
+    place-items: center;
+    margin-bottom: 18px;
+    box-shadow: 0 10px 24px rgba(79, 70, 229, 0.34);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+  }
+
+  .subtitle {
+    margin: 6px 0 22px;
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+
+  .steps {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .step {
+    flex: 1;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--line);
+    transition: background 0.25s ease;
+  }
+
+  .step.active {
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  }
+
+  label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .phone-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 4px 12px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .phone-wrap:focus-within {
+    border-color: var(--accent);
+    background: var(--surface);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+
+  .cc {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--muted);
+    padding-right: 8px;
+    border-right: 1px solid var(--line);
+    user-select: none;
+  }
+
+  input[type="tel"], input[type="text"] {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+    min-height: 46px;
+    outline: none;
+  }
+
+  .otp-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .otp-box {
+    width: 100%;
+    height: 54px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    text-align: center;
+    font-size: 1.3rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .otp-box:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+
+  .btn {
+    width: 100%;
+    min-height: 52px;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    font: inherit;
+    font-size: 0.98rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(79, 70, 229, 0.28);
+    transition: transform 0.15s ease, opacity 0.2s ease;
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+
+  .link-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+    font-size: 0.84rem;
+  }
+
+  .link-btn {
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    font: inherit;
+    font-weight: 700;
+    padding: 4px 2px;
+    cursor: pointer;
+  }
+
+  .link-btn:disabled {
+    color: var(--muted);
+    cursor: default;
+  }
+
+  .banner {
+    display: none;
+    margin-top: 14px;
+    padding: 11px 14px;
+    border-radius: 14px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .banner.show {
+    display: block;
+  }
+
+  .banner.error {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  .banner.ok {
+    background: var(--ok-soft);
+    color: var(--ok);
+  }
+
+  .banner.warn {
+    background: var(--warn-soft);
+    color: var(--warn);
+  }
+
+  .mock-sms {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--warn-soft);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: var(--ink);
+    font-size: 0.84rem;
+  }
+
+  .mock-sms pre {
+    margin: 6px 0 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+  }
+
+  .mock-sms button {
+    width: 100%;
+    min-height: 40px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  .footnote {
+    margin: 20px 0 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="logo" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+      </svg>
+    </div>
+
+    <div class="steps" aria-hidden="true">
+      <div class="step active" id="stepBar1"></div>
+      <div class="step" id="stepBar2"></div>
+    </div>
+
+    <!-- Step 1: Phone Number -->
+    <section id="stepPhone">
+      <h1>Welcome back</h1>
+      <p class="subtitle">Sign in with your mobile number to manage your personal call replies and contacts.</p>
+
+      <label for="phoneInput">Mobile number</label>
+      <div class="phone-wrap">
+        <span class="cc">+91</span>
+        <input id="phoneInput" type="tel" inputmode="numeric" maxlength="14" placeholder="98765 43210" autocomplete="tel-national">
+      </div>
+
+      <button class="btn" id="sendOtpBtn" type="button">Send OTP</button>
+    </section>
+
+    <!-- Step 2: Verify OTP -->
+    <section id="stepOtp" class="hidden">
+      <h1>Verify your number</h1>
+      <p class="subtitle">Enter the 6-digit code sent to <strong id="sentTo"></strong>.</p>
+
+      <label>Verification code</label>
+      <div class="otp-grid" id="otpGrid">
+        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1">
+        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2">
+        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3">
+        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4">
+        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5">
+        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6">
+      </div>
+
+      <button class="btn" id="verifyOtpBtn" type="button">Verify & Continue</button>
+
+      <div class="link-row">
+        <button class="link-btn" id="changeNumBtn" type="button">Change number</button>
+        <button class="link-btn" id="resendBtn" type="button" disabled>Resend in 30s</button>
+      </div>
+    </section>
+
+    <div class="banner" id="msgBanner" role="status" aria-live="polite"></div>
+    <div class="mock-sms hidden" id="testOtpBanner">
+      <strong>Mock SMS (test mode)</strong>
+      <pre id="testOtpText"></pre>
+      <button id="fillOtpBtn" type="button">Fill & verify code</button>
+    </div>
+
+    <p class="footnote">Protected with one-time SMS verification.</p>
+  </main>
+
+<script>
+const $ = id => document.getElementById(id);
+const boxes = [...document.querySelectorAll(".otp-box")];
+let activePhone = "";
+let lastTestOtp = "";
+let otpAbort = null;
+let countdown = null;
+
+function stopWebOtp() {
+  if (otpAbort) {
+    otpAbort.abort();
+    otpAbort = null;
+  }
+}
+
+function startWebOtp() {
+  stopWebOtp();
+  if (!("OTPCredential" in window) || !navigator.credentials) return;
+  otpAbort = new AbortController();
+  navigator.credentials.get({
+    otp: { transport: ["sms"] },
+    signal: otpAbort.signal
+  }).then(cred => {
+    if (!cred || !cred.code) return;
+    const match = String(cred.code).match(/\b(\d{6})\b/);
+    if (!match) return;
+    match[1].split("").forEach((ch, i) => { if (boxes[i]) boxes[i].value = ch; });
+    verifyOtp();
+  }).catch(() => {});
+}
+
+function showBanner(msg, type = "error") {
+  const b = $("msgBanner");
+  b.textContent = msg;
+  b.className = "banner show " + type;
+}
+
+function clearBanner() {
+  $("msgBanner").className = "banner";
+}
+
+function startResendTimer() {
+  clearInterval(countdown);
+  let left = 30;
+  $("resendBtn").disabled = true;
+  $("resendBtn").textContent = `Resend in ${left}s`;
+  countdown = setInterval(() => {
+    left -= 1;
+    if (left <= 0) {
+      clearInterval(countdown);
+      $("resendBtn").disabled = false;
+      $("resendBtn").textContent = "Resend OTP";
+    } else {
+      $("resendBtn").textContent = `Resend in ${left}s`;
+    }
+  }, 1000);
+}
+
+async function requestOtp() {
+  clearBanner();
+  const raw = $("phoneInput").value.trim();
+  const digits = raw.replace(/\D/g, "").slice(-10);
+  if (digits.length !== 10) {
+    showBanner("Please enter a valid 10-digit mobile number.", "error");
+    return;
+  }
+
+  const btn = $("sendOtpBtn");
+  btn.disabled = true;
+  btn.textContent = "Sending OTP...";
+  startWebOtp();
+  try {
+    const res = await fetch("/auth/send-otp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone: raw })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      stopWebOtp();
+      showBanner(data.error || "Could not send OTP.", "error");
+      return;
+    }
+    activePhone = data.phone;
+    $("sentTo").textContent = "+91 " + activePhone;
+    $("stepPhone").classList.add("hidden");
+    $("stepOtp").classList.remove("hidden");
+    $("stepBar2").classList.add("active");
+    boxes.forEach(b => b.value = "");
+    boxes[0].focus();
+    startResendTimer();
+
+    if (data.test_otp) {
+      lastTestOtp = data.test_otp;
+      $("testOtpText").textContent = data.sms_preview || `Test mode OTP: ${data.test_otp}`;
+      $("testOtpBanner").classList.remove("hidden");
+    } else {
+      lastTestOtp = "";
+      $("testOtpBanner").classList.add("hidden");
+      showBanner("OTP sent to your phone.", "ok");
+    }
+  } catch (e) {
+    stopWebOtp();
+    showBanner("Network error. Please try again.", "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Send OTP";
+  }
+}
+
+async function verifyOtp() {
+  clearBanner();
+  const otp = boxes.map(b => b.value).join("");
+  if (otp.length !== 6) {
+    showBanner("Please enter all 6 digits of the OTP.", "error");
+    return;
+  }
+
+  const btn = $("verifyOtpBtn");
+  btn.disabled = true;
+  btn.textContent = "Verifying...";
+  try {
+    const res = await fetch("/auth/verify-otp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone: activePhone, otp })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showBanner(data.error || "Invalid OTP.", "error");
+      return;
+    }
+    stopWebOtp();
+    location.href = data.next || "/";
+  } catch (e) {
+    showBanner("Network error. Please try again.", "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Verify & Continue";
+  }
+}
+
+$("sendOtpBtn").onclick = requestOtp;
+$("verifyOtpBtn").onclick = verifyOtp;
+$("resendBtn").onclick = requestOtp;
+
+$("fillOtpBtn").onclick = () => {
+  if (!lastTestOtp) return;
+  lastTestOtp.split("").forEach((ch, i) => { if (boxes[i]) boxes[i].value = ch; });
+  verifyOtp();
+};
+
+$("changeNumBtn").onclick = () => {
+  clearInterval(countdown);
+  stopWebOtp();
+  clearBanner();
+  lastTestOtp = "";
+  $("testOtpBanner").classList.add("hidden");
+  $("stepOtp").classList.add("hidden");
+  $("stepPhone").classList.remove("hidden");
+  $("stepBar2").classList.remove("active");
+  $("phoneInput").focus();
+};
+
+window.addEventListener("pagehide", () => {
+  stopWebOtp();
+  clearInterval(countdown);
+});
+
+$("phoneInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") requestOtp();
+});
+
+boxes.forEach((box, idx) => {
+  box.addEventListener("input", () => {
+    box.value = box.value.replace(/\D/g, "").slice(0, 1);
+    if (box.value && idx < boxes.length - 1) boxes[idx + 1].focus();
+    if (boxes.every(b => b.value.length === 1)) verifyOtp();
+  });
+  box.addEventListener("keydown", e => {
+    if (e.key === "Backspace" && !box.value && idx > 0) boxes[idx - 1].focus();
+    if (e.key === "Enter") verifyOtp();
+  });
+  box.addEventListener("paste", e => {
+    const text = (e.clipboardData.getData("text") || "").replace(/\D/g, "").slice(0, 6);
+    if (!text) return;
+    e.preventDefault();
+    text.split("").forEach((ch, i) => { if (boxes[i]) boxes[i].value = ch; });
+    const next = Math.min(text.length, 5);
+    boxes[next].focus();
+    if (text.length === 6) verifyOtp();
+  });
+});
+</script>
+</body>
+</html>

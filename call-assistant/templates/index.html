@@ -1,0 +1,1171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d14" media="(prefers-color-scheme: dark)">
+<title>Call Assistant</title>
+<style>
+  :root {
+    --bg: #f3f4f8;
+    --surface: #ffffff;
+    --surface-2: #f8f9fc;
+    --ink: #111827;
+    --muted: #6b7280;
+    --line: rgba(17, 24, 39, 0.08);
+    --accent: #4f46e5;
+    --accent-2: #7c3aed;
+    --accent-soft: rgba(79, 70, 229, 0.1);
+    --danger: #e11d48;
+    --danger-soft: rgba(225, 29, 72, 0.1);
+    --ok: #059669;
+    --ok-soft: rgba(5, 150, 105, 0.12);
+    --shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 8px 24px rgba(17, 24, 39, 0.06);
+    --radius: 20px;
+    --nav-h: 68px;
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b0d14;
+      --surface: #141724;
+      --surface-2: #1b1f30;
+      --ink: #f3f4f6;
+      --muted: #9ca3af;
+      --line: rgba(255, 255, 255, 0.08);
+      --accent: #818cf8;
+      --accent-2: #a78bfa;
+      --accent-soft: rgba(129, 140, 248, 0.16);
+      --danger: #fb7185;
+      --danger-soft: rgba(251, 113, 133, 0.16);
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.16);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.4);
+      color-scheme: dark;
+    }
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: -20% -10% auto -10%;
+    height: 42vh;
+    background: radial-gradient(ellipse at top, rgba(79, 70, 229, 0.14), transparent 68%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding:
+      calc(env(safe-area-inset-top) + 12px)
+      calc(env(safe-area-inset-right) + 16px)
+      calc(var(--nav-h) + env(safe-area-inset-bottom) + 24px)
+      calc(env(safe-area-inset-left) + 16px);
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 4px 16px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 8px 20px rgba(79, 70, 229, 0.32);
+    flex-shrink: 0;
+  }
+
+  .brand-text h1 {
+    margin: 0;
+    font-size: 1.18rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .brand-text p {
+    margin: 2px 0 0;
+    font-size: 0.78rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .stats-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .stats-pill .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ok);
+  }
+
+  .logout-btn {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .card-head-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .card-head h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .mini-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.76rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .field {
+    margin-bottom: 12px;
+    transition: opacity 0.2s ease;
+  }
+
+  .field.disabled {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  .field label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .input {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+
+  .input::placeholder {
+    color: var(--muted);
+    opacity: 0.75;
+  }
+
+  .input:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    margin: 14px 0 18px;
+    border-radius: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .switch-copy strong {
+    display: block;
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+
+  .switch-copy span {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .switch {
+    position: relative;
+    width: 48px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+  }
+
+  .slider {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: rgba(107, 114, 128, 0.35);
+    transition: background 0.2s ease;
+  }
+
+  .slider::before {
+    content: "";
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    left: 3px;
+    top: 3px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    transition: transform 0.2s ease;
+  }
+
+  .switch input:checked + .slider {
+    background: var(--accent);
+  }
+
+  .switch input:checked + .slider::before {
+    transform: translateX(20px);
+  }
+
+  .recorder-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+    padding: 20px 16px;
+    border-radius: 18px;
+    background: var(--surface-2);
+    border: 1px dashed rgba(79, 70, 229, 0.35);
+    margin-bottom: 14px;
+  }
+
+  .rec-btn {
+    width: 100%;
+    min-height: 54px;
+    padding: 12px 18px;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    font: inherit;
+    font-size: 0.98rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(79, 70, 229, 0.26);
+    transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+
+  .rec-btn:active {
+    transform: scale(0.98);
+  }
+
+  .rec-btn.recording {
+    background: var(--danger);
+    box-shadow: 0 8px 24px rgba(225, 29, 72, 0.35);
+    animation: pulse 1.3s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.45); }
+    50% { box-shadow: 0 0 0 12px rgba(225, 29, 72, 0); }
+  }
+
+  .rec-timer {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--danger);
+    display: none;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .rec-timer.active {
+    display: inline-flex;
+  }
+
+  .rec-timer::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--danger);
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    color: var(--muted);
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .divider::before, .divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .file-label {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.88rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .file-label input[type="file"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  audio {
+    width: 100%;
+    height: 40px;
+    border-radius: 12px;
+  }
+
+  .save-btn {
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 18px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--ink);
+    color: var(--surface);
+    font: inherit;
+    font-size: 0.98rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.2s ease;
+  }
+
+  .save-btn:active {
+    transform: scale(0.98);
+  }
+
+  .save-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+
+  .status {
+    margin: 12px 0 0;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    display: none;
+  }
+
+  .status.show {
+    display: block;
+  }
+
+  .status.error {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  .status.ok {
+    background: var(--ok-soft);
+    color: var(--ok);
+  }
+
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .item {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .item-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+  }
+
+  .item-title {
+    min-width: 0;
+  }
+
+  .item-title strong {
+    display: block;
+    font-size: 0.94rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .item-title span {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .delete-btn {
+    min-height: 34px;
+    padding: 6px 11px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--danger-soft);
+    color: var(--danger);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .pick-btn {
+    min-height: 34px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .ok-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--ok-soft);
+    color: var(--ok);
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+
+  .pill-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  .search-input {
+    margin-bottom: 12px;
+  }
+
+  .contact-scroll {
+    max-height: 340px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  .empty {
+    text-align: center;
+    padding: 26px 16px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    border-radius: 16px;
+    background: var(--surface-2);
+    border: 1px dashed var(--line);
+  }
+
+  .empty strong {
+    display: block;
+    color: var(--ink);
+    margin-bottom: 4px;
+    font-size: 0.95rem;
+  }
+
+  .bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    padding: 8px calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 8px);
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid var(--line);
+  }
+
+  .nav-btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 6px 2px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.15s ease, background 0.15s ease;
+  }
+
+  .nav-btn.active {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .nav-count {
+    position: absolute;
+    top: 2px;
+    right: calc(50% - 19px);
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.62rem;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+  }
+
+  @media (max-width: 767px) {
+    .panel {
+      display: none;
+    }
+    .panel.active {
+      display: block;
+      animation: fadeUp 0.18s ease;
+    }
+    .contact-scroll {
+      max-height: none;
+    }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (min-width: 768px) {
+    .app-shell {
+      padding: 28px 28px 40px;
+    }
+    .topbar {
+      padding-bottom: 24px;
+    }
+    .brand-text h1 {
+      font-size: 1.45rem;
+    }
+    .grid {
+      grid-template-columns: minmax(340px, 400px) 1fr;
+      align-items: start;
+      gap: 24px;
+    }
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .panel {
+      display: block;
+    }
+    .panel-record {
+      position: sticky;
+      top: 24px;
+    }
+    .bottom-nav {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rec-btn.recording, .panel.active {
+      animation: none;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Call Assistant</h1>
+          <p>+91 {{ user_phone }} · {{ contacts|length }} contacts synced</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="stats-pill" title="Active replies">
+          <span class="dot"></span>
+          <span>{{ messages|length }} active</span>
+        </div>
+        <form method="post" action="/auth/logout" style="margin:0">
+          <button class="logout-btn" type="submit">Log out</button>
+        </form>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- Record / New Message Panel -->
+      <section class="card panel panel-record active" data-tab="record" aria-label="New message">
+        <div class="card-head">
+          <h2>New Message</h2>
+          <span class="pill-tag">WAV / MP3</span>
+        </div>
+
+        <div class="field" id="nameField">
+          <label for="name">Caller name</label>
+          <input class="input" id="name" placeholder="e.g. Ravi" autocomplete="name">
+        </div>
+
+        <div class="field" id="phoneField">
+          <label for="phone">Phone number (10 digits)</label>
+          <input class="input" id="phone" type="tel" inputmode="numeric" placeholder="98765 43210" autocomplete="tel">
+        </div>
+
+        <label class="switch-row" for="default">
+          <span class="switch-copy">
+            <strong>Use for everyone else</strong>
+            <span>Fallback reply for unlisted callers</span>
+          </span>
+          <span class="switch">
+            <input id="default" type="checkbox">
+            <span class="slider"></span>
+          </span>
+        </label>
+
+        <div class="recorder-box">
+          <button class="rec-btn" id="rec" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" x2="12" y1="19" y2="22"/>
+            </svg>
+            <span id="recLabel">Start recording</span>
+          </button>
+
+          <span class="rec-timer" id="recTimer">00:00</span>
+
+          <div class="divider">or upload</div>
+
+          <label class="file-label" for="file">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" x2="12" y1="3" y2="15"/>
+            </svg>
+            <span id="fileName">Choose WAV or MP3 file</span>
+            <input id="file" type="file" accept=".wav,.mp3">
+          </label>
+
+          <audio id="preview" controls hidden></audio>
+        </div>
+
+        <button class="save-btn" id="save" type="button">Save message</button>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <!-- Right stack: Contacts + Saved Messages + Calls -->
+      <div class="right-stack">
+        <!-- Contacts -->
+        <section class="card panel" data-tab="contacts" aria-label="Phone contacts">
+          <div class="card-head">
+            <div class="card-head-left">
+              <h2>Contacts</h2>
+              <span class="badge">{{ contacts|length }}</span>
+            </div>
+            <a class="mini-link" href="/contacts-permission">+ Sync / Import</a>
+          </div>
+
+          {% if contacts %}
+          <input class="input search-input" id="contactSearch" type="search" placeholder="Search contacts by name or number...">
+          <div class="contact-scroll">
+            <ul class="list" id="contactList">
+              {% for ct in contacts %}
+              <li class="item contact-item" data-search="{{ (ct.name ~ ' ' ~ ct.phone)|lower }}">
+                <div class="item-top">
+                  <div class="item-meta">
+                    <div class="avatar" aria-hidden="true">{{ (ct.name or '?')[0]|upper }}</div>
+                    <div class="item-title">
+                      <strong>{{ ct.name }}</strong>
+                      <span>{{ ct.phone }} {% if ct.phone in msg_phones %}<span class="ok-tag">Reply set</span>{% endif %}</span>
+                    </div>
+                  </div>
+                  <button class="pick-btn" type="button" data-name="{{ ct.name }}" data-phone="{{ ct.phone }}">Set reply</button>
+                </div>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% else %}
+          <div class="empty">
+            <strong>No contacts synced yet</strong>
+            Tap <strong>+ Sync / Import</strong> above to allow phone contacts or upload a .vcf file.
+          </div>
+          {% endif %}
+        </section>
+
+        <!-- Saved Messages -->
+        <section class="card panel" data-tab="messages" aria-label="Saved messages">
+          <div class="card-head">
+            <div class="card-head-left">
+              <h2>Saved Messages</h2>
+              <span class="badge">{{ messages|length }}</span>
+            </div>
+          </div>
+          <ul class="list">
+            {% for m in messages %}
+            <li class="item">
+              <div class="item-top">
+                <div class="item-meta">
+                  <div class="avatar" aria-hidden="true">{{ (m.name or '?')[0]|upper }}</div>
+                  <div class="item-title">
+                    <strong>{{ m.name }}</strong>
+                    <span>{{ 'All other callers' if m.phone == 'default' else m.phone }}</span>
+                  </div>
+                </div>
+                <form method="post" action="/delete/{{ m.phone }}">
+                  <button class="delete-btn" type="submit">Delete</button>
+                </form>
+              </div>
+              <audio controls preload="none" src="/audio/{{ m.file }}"></audio>
+            </li>
+            {% else %}
+            <li class="empty">
+              <strong>No messages yet</strong>
+              Record your first reply or tap a contact to set one.
+            </li>
+            {% endfor %}
+          </ul>
+        </section>
+
+        <!-- Recent Calls -->
+        <section class="card panel" data-tab="calls" aria-label="Recent calls">
+          <div class="card-head">
+            <div class="card-head-left">
+              <h2>Recent Calls</h2>
+              <span class="badge">{{ calls|length }}</span>
+            </div>
+          </div>
+          <ul class="list">
+            {% for c in calls %}
+            <li class="item">
+              <div class="item-top">
+                <div class="item-meta">
+                  <div class="avatar" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="16 2 16 8 22 8"/>
+                      <line x1="23" x2="16" y1="1" y2="8"/>
+                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                    </svg>
+                  </div>
+                  <div class="item-title">
+                    <strong>{{ c.phone or 'Unknown' }}</strong>
+                    <span>{{ c.time }}</span>
+                  </div>
+                </div>
+                {% if c.voicemail %}<span class="pill-tag">Voicemail</span>{% endif %}
+              </div>
+              {% if c.voicemail %}
+              <audio controls preload="none" src="/voicemail/{{ c.sid }}"></audio>
+              {% endif %}
+            </li>
+            {% else %}
+            <li class="empty">
+              <strong>No calls yet</strong>
+              Forwarded calls and voicemails will appear here.
+            </li>
+            {% endfor %}
+          </ul>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <button class="nav-btn active" type="button" data-go="record">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+        <line x1="12" x2="12" y1="19" y2="22"/>
+      </svg>
+      <span>Record</span>
+    </button>
+    <button class="nav-btn" type="button" data-go="contacts">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+      </svg>
+      {% if contacts|length %}<span class="nav-count">{{ contacts|length }}</span>{% endif %}
+      <span>Contacts</span>
+    </button>
+    <button class="nav-btn" type="button" data-go="messages">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+      {% if messages|length %}<span class="nav-count">{{ messages|length }}</span>{% endif %}
+      <span>Messages</span>
+    </button>
+    <button class="nav-btn" type="button" data-go="calls">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+      </svg>
+      {% if calls|length %}<span class="nav-count">{{ calls|length }}</span>{% endif %}
+      <span>Calls</span>
+    </button>
+  </nav>
+
+<script>
+const $ = id => document.getElementById(id);
+let recorder, chunks = [], recorded = null, timerId = null, seconds = 0;
+
+function showStatus(msg, type = "error") {
+  const el = $("status");
+  el.textContent = msg;
+  el.className = "status show " + type;
+}
+
+function clearStatus() {
+  $("status").className = "status";
+  $("status").textContent = "";
+}
+
+function formatTime(s) {
+  return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+}
+
+function switchTab(target) {
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.go === target));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.dataset.tab === target));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.querySelectorAll(".nav-btn").forEach(btn => {
+  btn.onclick = () => switchTab(btn.dataset.go);
+});
+
+// One-tap contact pick into Record form
+document.querySelectorAll(".pick-btn").forEach(btn => {
+  btn.onclick = () => {
+    $("default").checked = false;
+    $("nameField").classList.remove("disabled");
+    $("phoneField").classList.remove("disabled");
+    $("name").value = btn.dataset.name;
+    $("phone").value = btn.dataset.phone;
+    switchTab("record");
+    showStatus(`Selected ${btn.dataset.name}. Record or upload a message below.`, "ok");
+  };
+});
+
+// Live search in Contacts
+const searchEl = $("contactSearch");
+if (searchEl) {
+  searchEl.oninput = () => {
+    const q = searchEl.value.trim().toLowerCase();
+    document.querySelectorAll(".contact-item").forEach(item => {
+      item.style.display = item.dataset.search.includes(q) ? "" : "none";
+    });
+  };
+}
+
+// Toggle default caller fields
+$("default").onchange = () => {
+  const off = $("default").checked;
+  $("nameField").classList.toggle("disabled", off);
+  $("phoneField").classList.toggle("disabled", off);
+};
+
+// Show chosen file name & preview
+$("file").onchange = () => {
+  const f = $("file").files[0];
+  $("fileName").textContent = f ? f.name : "Choose WAV or MP3 file";
+  if (f) {
+    recorded = null;
+    $("preview").src = URL.createObjectURL(f);
+    $("preview").hidden = false;
+    clearStatus();
+  }
+};
+
+// Voice recorder
+$("rec").onclick = async () => {
+  clearStatus();
+  if (recorder && recorder.state === "recording") {
+    recorder.stop();
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recorder = new MediaRecorder(stream);
+    chunks = [];
+    recorder.ondataavailable = e => chunks.push(e.data);
+    recorder.onstop = async () => {
+      clearInterval(timerId);
+      $("rec").classList.remove("recording");
+      $("recTimer").classList.remove("active");
+      stream.getTracks().forEach(t => t.stop());
+      recorded = await toWav(new Blob(chunks));
+      $("file").value = "";
+      $("fileName").textContent = "Choose WAV or MP3 file";
+      $("preview").src = URL.createObjectURL(recorded);
+      $("preview").hidden = false;
+      $("recLabel").textContent = "Record again";
+      showStatus("Recording ready. Tap Save message to store it.", "ok");
+    };
+    recorder.start();
+    seconds = 0;
+    $("recTimer").textContent = "00:00";
+    $("recTimer").classList.add("active");
+    $("rec").classList.add("recording");
+    $("recLabel").textContent = "Stop recording";
+    timerId = setInterval(() => {
+      seconds += 1;
+      $("recTimer").textContent = formatTime(seconds);
+    }, 1000);
+  } catch (e) {
+    showStatus("Allow microphone access, or choose a WAV/MP3 file.", "error");
+  }
+};
+
+// Twilio cannot play the browser's recording format, so convert it to WAV.
+async function toWav(blob) {
+  const ctx = new AudioContext();
+  const audio = await ctx.decodeAudioData(await blob.arrayBuffer());
+  ctx.close();
+  const data = audio.getChannelData(0), rate = audio.sampleRate;
+  const view = new DataView(new ArrayBuffer(44 + data.length * 2));
+  const text = (at, s) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+  text(0, "RIFF"); view.setUint32(4, 36 + data.length * 2, true); text(8, "WAVEfmt ");
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true);
+  view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  text(36, "data"); view.setUint32(40, data.length * 2, true);
+  data.forEach((v, i) => view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 32767, true));
+  return new Blob([view], { type: "audio/wav" });
+}
+
+// Save message
+$("save").onclick = async () => {
+  clearStatus();
+  const form = new FormData();
+  const file = $("file").files[0];
+  if (file) form.append("audio", file);
+  else if (recorded) form.append("audio", recorded, "message.wav");
+  form.append("name", $("name").value);
+  form.append("phone", $("phone").value);
+  if ($("default").checked) form.append("default", "on");
+
+  const btn = $("save");
+  btn.disabled = true;
+  btn.textContent = "Saving...";
+  try {
+    const res = await fetch("/save", { method: "POST", body: form });
+    if (res.ok) location.reload();
+    else showStatus(await res.text(), "error");
+  } catch (e) {
+    showStatus("Could not reach the server. Please try again.", "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Save message";
+  }
+};
+</script>
+</body>
+</html>

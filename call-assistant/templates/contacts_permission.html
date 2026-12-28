@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d14" media="(prefers-color-scheme: dark)">
+<title>Allow Contacts · Call Assistant</title>
+<style>
+  :root {
+    --bg: #f3f4f8;
+    --surface: #ffffff;
+    --surface-2: #f8f9fc;
+    --ink: #111827;
+    --muted: #6b7280;
+    --line: rgba(17, 24, 39, 0.08);
+    --accent: #4f46e5;
+    --accent-2: #7c3aed;
+    --accent-soft: rgba(79, 70, 229, 0.1);
+    --danger: #e11d48;
+    --danger-soft: rgba(225, 29, 72, 0.1);
+    --ok: #059669;
+    --ok-soft: rgba(5, 150, 105, 0.12);
+    --shadow: 0 12px 36px rgba(17, 24, 39, 0.08);
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b0d14;
+      --surface: #141724;
+      --surface-2: #1b1f30;
+      --ink: #f3f4f6;
+      --muted: #9ca3af;
+      --line: rgba(255, 255, 255, 0.08);
+      --accent: #818cf8;
+      --accent-2: #a78bfa;
+      --accent-soft: rgba(129, 140, 248, 0.16);
+      --danger: #fb7185;
+      --danger-soft: rgba(251, 113, 133, 0.16);
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.16);
+      --shadow: 0 16px 42px rgba(0, 0, 0, 0.45);
+      color-scheme: dark;
+    }
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    display: grid;
+    place-items: center;
+    padding:
+      calc(env(safe-area-inset-top) + 20px)
+      calc(env(safe-area-inset-right) + 18px)
+      calc(env(safe-area-inset-bottom) + 20px)
+      calc(env(safe-area-inset-left) + 18px);
+  }
+
+  .card {
+    width: 100%;
+    max-width: 440px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 28px 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 20px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    margin-bottom: 18px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+  }
+
+  .subtitle {
+    margin: 8px 0 18px;
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.48;
+  }
+
+  .perks {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 0.86rem;
+  }
+
+  .perk {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .perk .dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--ok-soft);
+    color: var(--ok);
+    display: grid;
+    place-items: center;
+    font-size: 0.72rem;
+    font-weight: 800;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .btn {
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 16px;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    font: inherit;
+    font-size: 0.96rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(79, 70, 229, 0.28);
+    margin-bottom: 10px;
+  }
+
+  .btn-secondary {
+    background: var(--surface-2);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    box-shadow: none;
+  }
+
+  .file-btn {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .file-btn input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .skip-form {
+    margin-top: 6px;
+    text-align: center;
+  }
+
+  .skip-btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 8px 12px;
+    cursor: pointer;
+  }
+
+  .banner {
+    display: none;
+    margin-top: 12px;
+    padding: 11px 14px;
+    border-radius: 14px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .banner.show {
+    display: block;
+  }
+
+  .banner.error {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  .banner.ok {
+    background: var(--ok-soft);
+    color: var(--ok);
+  }
+
+  .hint {
+    margin: 14px 0 0;
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.45;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="icon" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+    </div>
+
+    <h1>Allow contacts access</h1>
+    <p class="subtitle">Signed in as <strong>+91 {{ user_phone }}</strong>. Connect your contacts so Call Assistant can match callers and let you record custom replies in one tap.</p>
+
+    <div class="perks">
+      <div class="perk">
+        <span class="dot">✓</span>
+        <span>Match incoming calls to saved contact names instantly.</span>
+      </div>
+      <div class="perk">
+        <span class="dot">✓</span>
+        <span>Assign custom voice messages to any contact in one tap.</span>
+      </div>
+      <div class="perk">
+        <span class="dot">✓</span>
+        <span>Your contacts stay private in your own account ({{ contact_count }} synced so far).</span>
+      </div>
+    </div>
+
+    <button class="btn" id="pickerBtn" type="button">
+      Allow & Pick Phone Contacts
+    </button>
+
+    <label class="btn btn-secondary file-btn">
+      Import Full Contacts (.vcf file)
+      <input id="vcfInput" type="file" accept=".vcf,text/vcard">
+    </label>
+
+    <form class="skip-form" method="post" action="/contacts/skip">
+      <button class="skip-btn" type="submit">Skip for now</button>
+    </form>
+
+    <div class="banner" id="statusBanner" role="status" aria-live="polite"></div>
+
+    <p class="hint">
+      On Android Chrome, tap <strong>Allow & Pick</strong> to grant access directly. On iPhone or desktop, export your contacts as a <strong>.vcf</strong> file and upload it above.
+    </p>
+  </main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function showStatus(msg, type = "ok") {
+  const el = $("statusBanner");
+  el.textContent = msg;
+  el.className = "banner show " + type;
+}
+
+$("pickerBtn").onclick = async () => {
+  if (!("contacts" in navigator && "ContactsManager" in window)) {
+    showStatus("Direct contact picker isn't supported in this browser. Use 'Import Full Contacts (.vcf file)' below instead.", "error");
+    return;
+  }
+  try {
+    const selected = await navigator.contacts.select(["name", "tel"], { multiple: true });
+    if (!selected || !selected.length) {
+      showStatus("No contacts selected.", "error");
+      return;
+    }
+    const payload = selected.map(c => ({
+      name: (c.name && c.name[0]) || "",
+      tel: c.tel || []
+    }));
+    const res = await fetch("/contacts/sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ contacts: payload })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showStatus(data.error || "Could not import contacts.", "error");
+      return;
+    }
+    showStatus(`Synced ${data.imported} contacts! Opening app...`, "ok");
+    setTimeout(() => { location.href = "/"; }, 700);
+  } catch (e) {
+    showStatus("Permission was cancelled or denied. You can also upload a .vcf file.", "error");
+  }
+};
+
+$("vcfInput").onchange = async () => {
+  const file = $("vcfInput").files[0];
+  if (!file) return;
+  const form = new FormData();
+  form.append("vcf", file);
+  showStatus("Importing contacts...", "ok");
+  try {
+    const res = await fetch("/contacts/sync", { method: "POST", body: form });
+    const data = await res.json();
+    if (!res.ok) {
+      showStatus(data.error || "Could not read .vcf file.", "error");
+      return;
+    }
+    showStatus(`Imported ${data.imported} contacts! Opening app...`, "ok");
+    setTimeout(() => { location.href = "/"; }, 700);
+  } catch (e) {
+    showStatus("Upload failed. Please try again.", "error");
+  }
+};
+</script>
+</body>
+</html>

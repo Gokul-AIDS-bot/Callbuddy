@@ -1,0 +1,5 @@
+{
+  "venvPath": "call-assistant",
+  "venv": ".venv",
+  "pythonVersion": "3.12"
+}
